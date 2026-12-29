@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cosmic Calm</title>
+<meta name="claude:search" content="Cosmic Calm is a meditation app with paced breathing, a session timer, spoken 5 and 10 minute body scans and a progress tracker. It has a glowing seated figure on a starry night background.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cosmic Calm"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0a24">
+<style>
+*{box-sizing:border-box;margin:0}html{color-scheme:dark}
+body{background:radial-gradient(120% 70% at 50% 15%,#2a1f63,#0b0a24 60%,#050412) fixed;color:#eceaff;font:16px/1.5 -apple-system,system-ui,sans-serif;min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 90px)}
+main{max-width:460px;margin:auto;position:relative}canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+h1{font:500 24px Georgia,serif;text-align:center}h2{font:500 19px Georgia,serif;margin:18px 0 8px}
+section{display:none;text-align:center}section.on{display:block}
+button{font:inherit;color:inherit;border:1px solid #ffffff2e;background:#ffffff0f;border-radius:99px;padding:10px 16px}
+button.sel{background:#8f7cf0;border-color:#8f7cf0;color:#0b0a24;font-weight:600}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.go{font-size:18px;padding:13px 46px;background:#f3d9a4;color:#1a1238;border:0;font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:#0b0a24ee;padding:10px 6px calc(env(safe-area-inset-bottom) + 10px);z-index:2}
+nav button{border:0;background:none;padding:8px 12px;opacity:.6}nav button.sel{opacity:1;color:#f3d9a4;background:#ffffff14}
+svg{width:100%;max-width:320px;display:block;margin:auto}
+#orb{transform-origin:160px 175px;transform:scale(.7);transition:transform 1s ease-in-out}
+#phase{font:400 26px Georgia,serif}#clock{font-size:34px;font-variant-numeric:tabular-nums;opacity:.9}
+.card{background:#ffffff0d;border-radius:18px;padding:14px;text-align:left;margin:10px 0}
+.part{fill:#4d4591;transition:fill 1.5s,filter 1.5s}.part.lit{fill:#f3d9a4;filter:drop-shadow(0 0 9px #f3d9a4)}
+#line{min-height:96px;font:400 18px/1.6 Georgia,serif;margin:8px 0}
+input[type=range]{width:100%;accent-color:#f3d9a4}
+.bar{height:10px;background:#ffffff18;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#f3d9a4;width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:#ffffff0d;border-radius:14px;padding:10px;font-size:12px}.stats b{display:block;font-size:24px}
+#week{display:flex;align-items:flex-end;gap:8px;height:120px}#week div{flex:1;text-align:center;font-size:11px}#week i{display:block;background:#8f7cf0;border-radius:5px 5px 0 0;min-height:3px}
+</style></head><body><canvas id="sky"></canvas><main>
+<h1>Cosmic Calm</h1>
+
+<section id="breathe" class="on">
+<svg viewBox="0 0 320 320" aria-label="Glowing figure meditating in space">
+<defs><radialGradient id="g"><stop offset="0" stop-color="#c9b8ff" stop-opacity=".9"/><stop offset=".55" stop-color="#7b62e8" stop-opacity=".35"/><stop offset="1" stop-color="#7b62e8" stop-opacity="0"/></radialGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#efe8ff"/><stop offset="1" stop-color="#7a63d8"/></linearGradient></defs>
+<circle id="orb" cx="160" cy="175" r="150" fill="url(#g)"/>
+<g fill="none" stroke="#f3d9a4" opacity=".35"><ellipse cx="160" cy="165" rx="140" ry="48" transform="rotate(-18 160 165)"/><ellipse cx="160" cy="165" rx="128" ry="42" transform="rotate(22 160 165)"/></g>
+<g fill="url(#b)"><circle cx="160" cy="83" r="27"/><path d="M151 108h18l3 13c22 4 34 13 39 33l14 49 17 28c4 8-3 13-10 9l-24-27-18-44-6 36 7 28h-62l7-28-6-36-18 44-24 27c-7 4-14-1-10-9l17-28 14-49c5-20 17-29 39-33z"/>
+<path d="M70 262c6-24 35-32 90-32s84 8 90 32c3 13-12 19-31 16l-59-12-59 12c-19 3-34-3-31-16z"/></g>
+<g fill="#fff3d0" style="filter:drop-shadow(0 0 6px #ffd98a)"><circle cx="160" cy="55" r="3"/><circle cx="160" cy="76" r="3.5"/><circle cx="160" cy="120" r="3.5"/><circle cx="160" cy="148" r="4"/><circle cx="160" cy="176" r="3.5"/><circle cx="160" cy="203" r="3.5"/><circle cx="160" cy="232" r="3.5"/></g>
+</svg>
+<div id="phase" aria-live="polite">Sit comfortably</div><div id="clock">10:00</div>
+<div class="row" id="mins"><button data-v="5">5 min</button><button data-v="10" class="sel">10 min</button><button data-v="15">15 min</button></div>
+<div class="row" id="pat"><button data-v="4,0,5,0" class="sel">Calm 4·5</button><button data-v="4,4,4,4">Box 4·4·4·4</button><button data-v="4,7,8,0">Sleep 4·7·8</button></div>
+<div class="row"><button class="go" id="start">Begin</button><button id="end" hidden>End</button></div>
+<small>A soft bell marks each inhale and exhale.</small>
+</section>
+
+<section id="scan">
+<h2>Guided body scan</h2><p>Lie down, turn your volume up and close your eyes.</p>
+<div class="row" id="len"><button data-v="5">5 min</button><button data-v="10" class="sel">10 min</button></div>
+<svg viewBox="0 0 320 130" aria-label="Figure lying down" style="max-width:420px">
+<g id="body"><circle class="part" data-p="head" cx="30" cy="62" r="19"/><rect class="part" data-p="neck" x="50" y="50" width="18" height="24" rx="8"/><rect class="part" data-p="chest" x="70" y="40" width="42" height="44" rx="14"/><rect class="part" data-p="belly" x="115" y="44" width="30" height="36" rx="10"/><rect class="part" data-p="hips" x="148" y="42" width="30" height="40" rx="14"/>
+<rect class="part" data-p="arms" x="76" y="21" width="70" height="14" rx="7"/><rect class="part" data-p="arms" x="76" y="89" width="70" height="14" rx="7"/><circle class="part" data-p="hands" cx="160" cy="28" r="9"/><circle class="part" data-p="hands" cx="160" cy="96" r="9"/>
+<rect class="part" data-p="legs" x="181" y="44" width="100" height="17" rx="8"/><rect class="part" data-p="legs" x="181" y="64" width="100" height="17" rx="8"/><ellipse class="part" data-p="feet" cx="293" cy="50" rx="10" ry="12"/><ellipse class="part" data-p="feet" cx="293" cy="74" rx="10" ry="12"/></g></svg>
+<div id="line">Press play when you are ready.</div>
+<input type="range" id="seek" min="0" max="600" value="0" aria-label="Position"><div id="stime">0:00 / 10:00</div>
+<div class="row"><button class="go" id="play">Play</button><button id="restart">Restart</button></div>
+<audio id="au" src="scan10.mp3" preload="metadata" playsinline></audio>
+</section>
+
+<section id="learn">
+<h2>What is meditation?</h2>
+<div class="card">Meditation is the practice of resting your attention on one thing, such as your breath. Your mind will wander. Noticing that and gently coming back <em>is</em> the practice.</div>
+<div class="card"><b>How to sit</b><br>Sit on a cushion or chair with your back upright but easy. Relax your shoulders and jaw, rest your hands, and close your eyes.</div>
+<div class="card"><b>Breathing 4 in, 5 out</b><br>Breathe in through your nose for 4 seconds, then out for 5. A slightly longer exhale helps many people settle. Never strain. If you feel dizzy, stop and breathe normally.</div>
+<div class="card"><b>Body scan</b><br>Lying down, you move your attention from your feet to your head, noticing each area without trying to change it.</div>
+<div class="card"><b>Why people do it</b><br>Many find it helps them feel calmer, focus better and unwind before sleep. Short daily sessions matter more than long occasional ones.</div>
+<small>Never practise while driving or in water. This is not medical treatment.</small>
+</section>
+
+<section id="progress">
+<h2>Your progress</h2>
+<div class="card">Today: <b id="today">0</b> of 10 minutes<div class="bar"><i id="goal"></i></div></div>
+<div class="stats"><div><b id="streak">0</b>day streak</div><div><b id="total">0</b>total minutes</div><div><b id="count">0</b>sessions</div></div>
+<h2>Last 7 days</h2><div class="card" id="week"></div><small>Saved on this device only. Sessions of 1 minute or more count.</small>
+</section>
+</main>
+<nav><button data-t="breathe" class="sel">Breathe</button><button data-t="scan">Body scan</button><button data-t="learn">Learn</button><button data-t="progress">Progress</button></nav>
+<script>
+const $=i=>document.getElementById(i),CUES={"5": [[3.0, "all", "Welcome. Lie down on your back, and let your arms rest beside you. Turn your palms up, and gently close your eyes.", 11.2], [21.1, "chest", "Take a slow breath in, through your nose. And let it go.", 5.3], [34.7, "feet", "Now bring your attention down to your feet. Notice your toes, the soles, your heels. There is nothing to change. Just feel them.", 13.2], [59.0, "legs", "Move your awareness up to your ankles, your calves, and your shins. Notice any warmth, coolness, or tingling.", 11.3], [80.7, "legs", "Now your knees, and your thighs. Let the muscles release. Your legs are resting.", 8.1], [100.5, "hips", "Bring your attention to your hips, and your lower back. If you find tightness here, breathe into it kindly.", 9.7], [120.6, "belly", "Now notice your belly. Feel it gently rise as you breathe in, and fall as you breathe out.", 9.2], [143.6, "chest", "Move up to your chest, and your heart. Feel the quiet rhythm inside you.", 7.1], [161.8, "hands", "Bring your awareness to your hands. Your fingers, your palms, your wrists. Let them be soft and open.", 10.4], [182.5, "neck", "Now your shoulders. Let them drop away from your ears. Soften your neck, and your throat.", 8.6], [204.2, "head", "Bring your attention to your face. Unclench your jaw. Let your tongue rest.", 7.0], [220.1, "head", "Soften your cheeks, your eyes, your forehead. Even the top of your head is relaxing.", 8.3], [240.2, "all", "Now feel your whole body at once, from your toes to the crown of your head. Breathing, resting, at peace.", 10.7], [271.5, "all", "Slowly begin to return. Deepen your breath. Wiggle your fingers, and your toes.", 8.1], [286.6, "all", "When you are ready, open your eyes. Thank you for giving this time to yourself.", 7.4]], "10": [[3.0, "all", "Welcome. Lie down on your back, and let your arms rest beside you. Turn your palms up, and gently close your eyes.", 11.2], [26.5, "chest", "Take a slow breath in, through your nose. And let it go.", 5.3], [46.5, "chest", "Again, breathe in softly. And breathe out, slowly. Let the floor hold you completely.", 8.8], [72.4, "feet", "Now bring your attention down to your feet. Notice your toes, the soles, your heels. There is nothing to change. Just feel them.", 13.2], [105.2, "feet", "Breathe into your feet. As you breathe out, let them soften, and become heavy.", 7.4], [132.1, "legs", "Move your awareness up to your ankles, your calves, and your shins. Notice any warmth, coolness, or tingling.", 11.3], [161.8, "legs", "Now your knees, and your thighs. Let the muscles release. Your legs are resting.", 8.1], [190.8, "hips", "Bring your attention to your hips, and your lower back. If you find tightness here, breathe into it kindly.", 9.7], [218.8, "hips", "And as you breathe out, let it melt into the ground.", 4.3], [242.7, "belly", "Now notice your belly. Feel it gently rise as you breathe in, and fall as you breathe out.", 9.2], [276.4, "chest", "Move up to your chest, and your heart. Feel the quiet rhythm inside you.", 7.1], [303.1, "chest", "With every breath out, let go of anything you carried today.", 5.0], [330.1, "hands", "Bring your awareness to your hands. Your fingers, your palms, your wrists. Let them be soft and open.", 10.4], [358.9, "arms", "Travel up through your forearms, your elbows, and your upper arms. Heavy, and relaxed.", 8.4], [386.8, "neck", "Now your shoulders. Let them drop away from your ears. Soften your neck, and your throat.", 8.6], [418.6, "head", "Bring your attention to your face. Unclench your jaw. Let your tongue rest.", 7.0], [441.5, "head", "Soften your cheeks, your eyes, your forehead. Even the top of your head is relaxing.", 8.3], [470.7, "all", "Now feel your whole body at once, from your toes to the crown of your head. Breathing, resting, at peace.", 10.7], [518.0, "all", "Stay here in this stillness. There is nowhere else you need to be.", 5.3], [566.2, "all", "Slowly begin to return. Deepen your breath. Wiggle your fingers, and your toes.", 8.1], [586.6, "all", "When you are ready, open your eyes. Thank you for giving this time to yourself.", 7.4]]};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+// stars
+const c=$('sky'),x=c.getContext('2d'),stars=Array.from({length:120},()=>[Math.random(),Math.random(),Math.random()*1.4+.3,Math.random()*6]);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function sky(t){c.width=innerWidth;c.height=innerHeight;x.fillStyle='#fff';for(const[a,b,r,p]of stars){x.globalAlpha=.25+.45*Math.abs(Math.sin(t/1800+p));x.beginPath();x.arc(a*c.width,b*c.height,r,0,7);x.fill()}if(!still)setTimeout(()=>requestAnimationFrame(sky),90)}sky(0);
+// progress
+let log={};try{log=JSON.parse(localStorage.getItem('calm-log'))||{}}catch(e){}
+const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function record(sec){if(sec<60)return;const k=key(new Date()),e=log[k]||{s:0,n:0};e.s+=sec;e.n++;log[k]=e;try{localStorage.setItem('calm-log',JSON.stringify(log))}catch(e){}show()}
+function show(){const v=Object.values(log),d=new Date(),t=(log[key(d)]?.s||0)/60;
+$('today').textContent=Math.round(t);$('goal').style.width=Math.min(100,t*10)+'%';
+$('total').textContent=Math.round(v.reduce((a,e)=>a+e.s,0)/60);$('count').textContent=v.reduce((a,e)=>a+e.n,0);
+let n=0,p=new Date();if(!log[key(p)])p.setDate(p.getDate()-1);while(log[key(p)]){n++;p.setDate(p.getDate()-1)}$('streak').textContent=n;
+const days=[...Array(7)].map((_,i)=>{const q=new Date();q.setDate(q.getDate()-6+i);return[q,(log[key(q)]?.s||0)/60]}),m=Math.max(10,...days.map(a=>a[1]));
+$('week').innerHTML=days.map(([q,y])=>`<div>${Math.round(y)}<i style="height:${y/m*60}px"></i>${q.toLocaleDateString('en',{weekday:'short'})}</div>`).join('')}show();
+// breathing
+let mins=10,pat=[4,0,5,0],run=false,paused=false,elapsed=0,last=0,tick,ac,cur=-1,lock;
+function pick(id,fn){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(y=>y.classList.toggle('sel',y===b));fn(b.dataset.v)}}
+pick('mins',v=>{reset();mins=+v;$('clock').textContent=fmt(mins*60)});
+pick('pat',v=>{reset();pat=v.split(',').map(Number)});
+function bell(f){try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.9)}catch(e){}}
+async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+const sleep=()=>{try{lock?.release()}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run&&!paused)awake()});
+function step(){const now=Date.now();elapsed+=(now-last)/1000;last=now;
+if(elapsed>=mins*60){bell(528);return finish('Well done')}
+$('clock').textContent=fmt(Math.ceil(mins*60-elapsed));
+let t=elapsed%pat.reduce((a,b)=>a+b),i=0;while(t>=pat[i]){t-=pat[i];i++}
+if(i!==cur){cur=i;$('phase').textContent=['Breathe in','Hold','Breathe out','Hold'][i];const o=$('orb');o.style.transitionDuration=pat[i]+'s';if(i===0){o.style.transform='scale(1.05)';bell(396)}if(i===2){o.style.transform='scale(.7)';bell(264)}}}
+function finish(msg){record(Math.min(elapsed,mins*60));reset();$('phase').textContent=msg}
+function reset(){clearInterval(tick);run=paused=false;elapsed=0;cur=-1;sleep();$('start').textContent='Begin';$('end').hidden=true;$('phase').textContent='Sit comfortably';$('clock').textContent=fmt(mins*60);$('orb').style.transform='scale(.7)'}
+function pause(){paused=true;clearInterval(tick);sleep();$('start').textContent='Resume';$('phase').textContent='Paused'}
+$('start').onclick=()=>{if(run&&!paused)return pause();au.pause();
+try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+run=true;paused=false;cur=-1;last=Date.now();tick=setInterval(step,200);step();awake();$('start').textContent='Pause';$('end').hidden=false};
+$('end').onclick=()=>finish(elapsed>=60?'Saved':'Sit comfortably');
+// body scan
+const au=$('au');let len=10,heard=0,prev=null;
+function paint(){const t=au.currentTime;const q=CUES[len].filter(a=>a[0]<=t).pop();
+document.querySelectorAll('.part').forEach(p=>p.classList.toggle('lit',!!q&&(q[1]==='all'||q[1]===p.dataset.p)));
+$('line').textContent=q?q[2]:(t>0?'Settle in…':'Press play when you are ready.');
+$('seek').value=t;$('stime').textContent=fmt(t)+' / '+fmt(len*60)}
+function save(){record(heard);heard=0;prev=null}
+pick('len',v=>{au.pause();save();len=+v;au.src=`scan${len}.mp3`;$('seek').max=len*60;au.addEventListener('loadedmetadata',paint,{once:true});$('seek').value=0;$('stime').textContent='0:00 / '+fmt(len*60);$('line').textContent='Press play when you are ready.'});
+au.ontimeupdate=()=>{const t=au.currentTime;if(!au.paused&&prev!==null&&t>prev&&t-prev<90)heard+=t-prev;prev=t;paint()};
+au.onplay=()=>{if(run&&!paused)pause();$('play').textContent='Pause';prev=au.currentTime;awake()};
+au.onpause=()=>{$('play').textContent='Play';sleep()};
+au.onended=()=>{save();$('line').textContent='Session complete. Rest as long as you like.'};
+au.onerror=()=>{$('line').textContent='The audio could not load. Check your connection and reopen the app.'};
+$('play').onclick=()=>au.paused?au.play().catch(()=>{$('line').textContent='Tap Play once more.'}):au.pause();
+$('restart').onclick=()=>{save();au.currentTime=0;paint()};
+$('seek').oninput=e=>{au.currentTime=+e.target.value;prev=null;paint()};
+addEventListener('pagehide',save);
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='progress'){if(au.paused)save();show()}
+document.querySelectorAll('nav button').forEach(y=>y.classList.toggle('sel',y===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));scrollTo(0,0)};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
