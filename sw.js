@@ -1,4 +1,4 @@
-const C='calm-v4',F=['./','index.html','manifest.json','icon.png','scan5.mp3','scan10.mp3','say-in.mp3','say-hold.mp3','say-out.mp3'];
+const C='calm-v5',F=['./','index.html','manifest.json','icon.png','scan5.mp3','scan10.mp3','say-in.mp3','say-hold.mp3','say-out.mp3'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C&&n!=='calm-days').map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>e.respondWith((async()=>{
